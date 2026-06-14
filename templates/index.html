@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Pro - Premium Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+
+        .calculator {
+    background: rgba(255, 255, 255, 0.1);
+    /* backdrop-filter: blur(10px); */  /* Komentar dulu */
+    border-radius: 30px;
+    padding: 25px;
+    box-shadow: 0 25px 45px rgba(0,0,0,0.2);
+    border: 1px solid rgba(255,255,255,0.2);
+    width: 100%;
+    max-width: 400px;
+}
+
+        .calc-header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .calc-display {
+            margin-bottom: 20px;
+        }
+
+        #display {
+            width: 100%;
+            height: 80px;
+            font-size: 2.2rem;
+            text-align: right;
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+            border: none;
+            border-radius: 20px;
+            color: white;
+            font-weight: 600;
+            letter-spacing: 2px;
+            font-family: 'Courier New', monospace;
+        }
+
+        #display:focus {
+            outline: none;
+        }
+
+        .calc-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        button {
+            padding: 18px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            background: rgba(255,255,255,0.4);
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(2px);
+        }
+
+        .operator {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .operator:hover {
+            background: #ff5252;
+        }
+
+        .equals {
+            background: #4ecdc4;
+            color: white;
+        }
+
+        .clear {
+            background: #ff4757;
+        }
+
+        .history-btn {
+            background: #45aaf2;
+            margin-bottom: 15px;
+            width: 100%;
+            padding: 12px;
+            font-size: 1rem;
+        }
+
+        .status-bar {
+            margin-top: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+            font-size: 0.7rem;
+            color: #ddd;
+        }
+
+        .status-led {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #2ed573;
+            display: inline-block;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-led.off {
+            background: #ff4757;
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* Modal Style */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 25px;
+            border-radius: 25px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .modal-content h3 {
+            color: white;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .history-list {
+            list-style: none;
+        }
+
+        .history-list li {
+            background: rgba(255,255,255,0.2);
+            margin: 10px 0;
+            padding: 12px;
+            border-radius: 12px;
+            color: white;
+            font-family: monospace;
+        }
+
+        .close-modal {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        @media (max-width: 480px) {
+            button {
+                padding: 12px;
+                font-size: 1rem;
+            }
+            #display {
+                font-size: 1.8rem;
+                height: 70px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator">
+    <div class="calc-header">
+        🧮 KALKULATOR PRO
+    </div>
+    
+    <button class="history-btn" onclick="showHistory()">📜 Lihat Riwayat Perhitungan</button>
+    
+    <div class="calc-display">
+        <input type="text" id="display" readonly placeholder="0">
+    </div>
+    
+    <div class="calc-buttons">
+        <button onclick="clearDisplay()" class="clear">AC</button>
+        <button onclick="append('(')">(</button>
+        <button onclick="append(')')">)</button>
+        <button onclick="append('/')" class="operator">÷</button>
+        
+        <button onclick="append('7')">7</button>
+        <button onclick="append('8')">8</button>
+        <button onclick="append('9')">9</button>
+        <button onclick="append('*')" class="operator">×</button>
+        
+        <button onclick="append('4')">4</button>
+        <button onclick="append('5')">5</button>
+        <button onclick="append('6')">6</button>
+        <button onclick="append('-')" class="operator">-</button>
+        
+        <button onclick="append('1')">1</button>
+        <button onclick="append('2')">2</button>
+        <button onclick="append('3')">3</button>
+        <button onclick="append('+')" class="operator">+</button>
+        
+        <button onclick="append('0')">0</button>
+        <button onclick="append('.')">.</button>
+        <button onclick="deleteLast()">⌫</button>
+        <button onclick="calculate()" class="equals">=</button>
+    </div>
+    
+    <div class="status-bar">
+        <div>
+            <span class="status-led" id="statusLed"></span>
+            <span id="statusText">🔌 Mengecek koneksi...</span>
+        </div>
+        <div>💾 Auto-save ke MySQL</div>
+    </div>
+</div>
+
+<!-- Modal History -->
+<div id="historyModal" class="modal">
+    <div class="modal-content">
+        <h3>📋 Riwayat Perhitungan</h3>
+        <div id="historyContent">
+            <ul class="history-list" id="historyList">
+                <li>Loading...</li>
+            </ul>
+        </div>
+        <button class="close-modal" onclick="closeModal()">Tutup</button>
+    </div>
+</div>
+
+<script>
+    let display = document.getElementById('display');
+    
+    // Fungsi append angka/operator
+    function append(value) {
+        if (display.value === 'Error') {
+            display.value = '';
+        }
+        display.value += value;
+    }
+    
+    function clearDisplay() {
+        display.value = '';
+    }
+    
+    function deleteLast() {
+        display.value = display.value.slice(0, -1);
+    }
+    
+    // Evaluasi ekspresi matematika
+    function calculate() {
+        let expression = display.value;
+        if (!expression) return;
+        
+        try {
+            // Ganti simbol untuk eval
+            let calcExpression = expression.replace(/×/g, '*').replace(/÷/g, '/');
+            let result = eval(calcExpression);
+            
+            if (isNaN(result) || !isFinite(result)) {
+                throw new Error('Invalid');
+            }
+            
+            // Format hasil
+            let formattedResult = Number.isInteger(result) ? result : parseFloat(result.toFixed(8));
+            display.value = formattedResult;
+            
+            // Simpan ke backend
+            saveToDatabase(expression, formattedResult);
+            
+        } catch (error) {
+            display.value = 'Error';
+            setTimeout(() => {
+                if (display.value === 'Error') clearDisplay();
+            }, 1500);
+        }
+    }
+    
+    // Simpan ke database via Flask backend
+    async function saveToDatabase(expression, result) {
+        const data = {
+            ekspresi: expression,
+            hasil: result,
+            timestamp: new Date().toISOString()
+        };
+        
+        try {
+            const response = await fetch('/simpan', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+            
+            if (response.ok) {
+                console.log('✅ Data tersimpan di database MySQL');
+                // Update LED jadi hijau
+                document.getElementById('statusLed').classList.remove('off');
+                document.getElementById('statusText').innerHTML = '✅ Terhubung ke database';
+            } else {
+                throw new Error('Gagal simpan');
+            }
+        } catch (error) {
+            console.log('⚠️ Gagal simpan ke database, simpan ke localStorage');
+            saveToLocalStorage(expression, result);
+            document.getElementById('statusLed').classList.add('off');
+            document.getElementById('statusText').innerHTML = '⚠️ Mode offline (data lokal)';
+        }
+    }
+    
+    // Backup ke localStorage jika offline
+    function saveToLocalStorage(expression, result) {
+        let history = JSON.parse(localStorage.getItem('calc_history') || '[]');
+        history.unshift({
+            ekspresi: expression,
+            hasil: result,
+            timestamp: new Date().toLocaleString(),
+            local: true
+        });
+        if (history.length > 50) history.pop();
+        localStorage.setItem('calc_history', JSON.stringify(history));
+    }
+    
+    // Ambil riwayat dari backend atau lokal
+    async function getHistory() {
+        try {
+            const response = await fetch('/riwayat');
+            if (response.ok) {
+                const data = await response.json();
+                return data.riwayat || [];
+            } else {
+                throw new Error('Backend error');
+            }
+        } catch (error) {
+            // Ambil dari localStorage
+            return JSON.parse(localStorage.getItem('calc_history') || '[]');
+        }
+    }
+    
+    // Tampilkan modal history
+    async function showHistory() {
+        const modal = document.getElementById('historyModal');
+        const historyList = document.getElementById('historyList');
+        
+        modal.style.display = 'flex';
+        historyList.innerHTML = '<li>📡 Memuat data...</li>';
+        
+        const history = await getHistory();
+        
+        if (history.length === 0) {
+            historyList.innerHTML = '<li>✨ Belum ada riwayat perhitungan ✨</li>';
+        } else {
+            historyList.innerHTML = history.map(item => `
+                <li>
+                    <strong>${item.ekspresi}</strong> = ${item.hasil}<br>
+                    <small style="opacity:0.7">🕐 ${item.timestamp || 'Baru saja'}</small>
+                </li>
+            `).join('');
+        }
+    }
+    
+    function closeModal() {
+        document.getElementById('historyModal').style.display = 'none';
+    }
+    
+    // Cek koneksi ke server
+    async function checkConnection() {
+        try {
+            const response = await fetch('/health');
+            if (response.ok) {
+                const data = await response.json();
+                if (data.database === 'connected') {
+                    document.getElementById('statusLed').classList.remove('off');
+                    document.getElementById('statusText').innerHTML = '✅ Terhubung ke MySQL';
+                } else {
+                    document.getElementById('statusLed').classList.add('off');
+                    document.getElementById('statusText').innerHTML = '⚠️ MySQL offline (mode lokal)';
+                }
+            }
+        } catch (error) {
+            document.getElementById('statusLed').classList.add('off');
+            document.getElementById('statusText').innerHTML = '⚠️ Server offline (mode lokal)';
+        }
+    }
+    
+    // Keyboard support
+    document.addEventListener('keydown', (e) => {
+        const key = e.key;
+        if ((key >= '0' && key <= '9') || key === '.' || key === '+' || key === '-' || key === '*' || key === '/' || key === '(' || key === ')') {
+            e.preventDefault();
+            append(key);
+        } else if (key === 'Enter') {
+            e.preventDefault();
+            calculate();
+        } else if (key === 'Escape') {
+            clearDisplay();
+        } else if (key === 'Backspace') {
+            e.preventDefault();
+            deleteLast();
+        }
+    });
+    
+    // Tutup modal klik di luar
+    window.onclick = (event) => {
+        const modal = document.getElementById('historyModal');
+        if (event.target === modal) {
+            closeModal();
+        }
+    };
+    
+    // Cek koneksi setiap 10 detik
+    checkConnection();
+    setInterval(checkConnection, 10000);
+</script>
+</body>
+</html>
